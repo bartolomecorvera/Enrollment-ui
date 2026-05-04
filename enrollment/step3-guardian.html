@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 3: Guardian Information</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-image: url('assets/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .overlay {
+            background: rgba(255, 255, 255, 0.20);
+            backdrop-filter: blur(1px);
+            min-height: 100vh;
+        }
+        .form-container {
+            transition: transform 0.2s ease;
+        }
+        .form-container:hover {
+            transform: translateY(-5px);
+        }
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #3b82f6;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay py-8 px-4">
+        <div class="max-w-3xl mx-auto">
+            <!-- Progress Bar -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-t-2xl px-6 pt-6 pb-2 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center"><i class="fas fa-check text-sm"></i></div><div class="text-xs text-green-600">Personal</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center"><i class="fas fa-check text-sm"></i></div><div class="text-xs text-green-600">Address</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">3</div><div class="text-xs font-medium text-blue-600">Guardian</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold">4</div><div class="text-xs text-gray-500">Review</div></div>
+                </div>
+                <div class="relative mt-2"><div class="absolute top-0 left-0 h-1 bg-gray-200 rounded-full w-full"></div><div class="absolute top-0 left-0 h-1 bg-blue-600 rounded-full w-3/4"></div></div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-b-2xl p-6 form-container">
+                <h2 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-users text-blue-500 mr-2"></i> Guardian Information</h2>
+                
+                <!-- Father Section -->
+                <div class="bg-gray-50 p-4 rounded-xl mb-4">
+                    <h3 class="font-semibold text-gray-700 mb-3"><i class="fas fa-male text-blue-600 mr-2"></i> Father</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <input type="text" id="father_lname" placeholder="Last Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="father_fname" placeholder="First Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="father_mname" placeholder="Middle Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="father_ext" placeholder="Extension (Jr., III)" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                    </div>
+                </div>
+
+                <!-- Mother Section -->
+                <div class="bg-gray-50 p-4 rounded-xl mb-4">
+                    <h3 class="font-semibold text-gray-700 mb-3"><i class="fas fa-female text-pink-500 mr-2"></i> Mother</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <input type="text" id="mother_lname" placeholder="Last Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="mother_fname" placeholder="First Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="mother_mname" placeholder="Middle Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="mother_ext" placeholder="Extension (Jr., III)" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                    </div>
+                </div>
+
+                <!-- Legal Guardian Section -->
+                <div class="bg-blue-50 p-4 rounded-xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3 gap-2">
+                        <h3 class="font-semibold text-gray-700"><i class="fas fa-user-shield text-green-600 mr-2"></i> Legal Guardian</h3>
+                        <label class="flex items-center gap-2 text-sm cursor-pointer">
+                            <input type="checkbox" id="legalGuardianCheckbox" class="w-4 h-4"> Same as Father/Mother?
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <input type="text" id="guardian_lname" placeholder="Last Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="guardian_fname" placeholder="First Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="guardian_mname" placeholder="Middle Name" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                        <input type="text" id="guardian_ext" placeholder="Extension (Jr., III)" class="border rounded-lg px-3 py-2 focus:outline-none focus:shadow-[0_0_0_2px_#3b82f6] focus:border-transparent">
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="mt-8 flex justify-between">
+                    <button id="prevBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded-lg font-semibold flex items-center gap-2 transition">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button id="nextBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-lg font-semibold flex items-center gap-2 shadow-md transition">
+                        Next: Review <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Previous button
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            // Save current guardian data before going back
+            const guardianData = {
+                father: {
+                    lastName: document.getElementById('father_lname').value,
+                    firstName: document.getElementById('father_fname').value,
+                    middleName: document.getElementById('father_mname').value,
+                    extName: document.getElementById('father_ext').value
+                },
+                mother: {
+                    lastName: document.getElementById('mother_lname').value,
+                    firstName: document.getElementById('mother_fname').value,
+                    middleName: document.getElementById('mother_mname').value,
+                    extName: document.getElementById('mother_ext').value
+                },
+                guardian: {
+                    lastName: document.getElementById('guardian_lname').value,
+                    firstName: document.getElementById('guardian_fname').value,
+                    middleName: document.getElementById('guardian_mname').value,
+                    extName: document.getElementById('guardian_ext').value,
+                    isLegalGuardian: document.getElementById('legalGuardianCheckbox').checked
+                }
+            };
+            localStorage.setItem('guardianInfo', JSON.stringify(guardianData));
+            window.location.href = 'step2-address.html';
+        });
+
+        // Next button
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const guardianData = {
+                father: {
+                    lastName: document.getElementById('father_lname').value,
+                    firstName: document.getElementById('father_fname').value,
+                    middleName: document.getElementById('father_mname').value,
+                    extName: document.getElementById('father_ext').value
+                },
+                mother: {
+                    lastName: document.getElementById('mother_lname').value,
+                    firstName: document.getElementById('mother_fname').value,
+                    middleName: document.getElementById('mother_mname').value,
+                    extName: document.getElementById('mother_ext').value
+                },
+                guardian: {
+                    lastName: document.getElementById('guardian_lname').value,
+                    firstName: document.getElementById('guardian_fname').value,
+                    middleName: document.getElementById('guardian_mname').value,
+                    extName: document.getElementById('guardian_ext').value,
+                    isLegalGuardian: document.getElementById('legalGuardianCheckbox').checked
+                }
+            };
+            localStorage.setItem('guardianInfo', JSON.stringify(guardianData));
+            window.location.href = 'step4-review.html';
+        });
+
+        // Auto-fill guardian same as father when checkbox is checked
+        document.getElementById('legalGuardianCheckbox').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                const fatherLname = document.getElementById('father_lname').value;
+                const fatherFname = document.getElementById('father_fname').value;
+                const fatherMname = document.getElementById('father_mname').value;
+                const fatherExt = document.getElementById('father_ext').value;
+                
+                if (fatherLname) document.getElementById('guardian_lname').value = fatherLname;
+                if (fatherFname) document.getElementById('guardian_fname').value = fatherFname;
+                if (fatherMname) document.getElementById('guardian_mname').value = fatherMname;
+                if (fatherExt) document.getElementById('guardian_ext').value = fatherExt;
+            }
+        });
+    </script>
+</body>
+</html>

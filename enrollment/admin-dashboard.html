@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Pending</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-image: url('assets/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .overlay {
+            background: rgba(255, 255, 255, 0.70);
+            backdrop-filter: blur(2px);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay p-6">
+        <div class="max-w-7xl mx-auto bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-6">
+            <div class="flex justify-between items-center border-b pb-4 flex-wrap gap-3">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"><i class="fas fa-chalkboard-user text-blue-600"></i> Admin Dashboard</h1>
+                <div class="flex gap-3">
+                    <a href="enrolled-students.html" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl"><i class="fas fa-users"></i> Enrolled</a>
+                    <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+            
+            <!-- SEARCH BAR -->
+            <div class="mt-4 mb-4">
+                <div class="relative max-w-md">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search by IRN, Name, or Grade..." class="w-full pl-10 pr-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white/80">
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h2 class="font-bold text-amber-600 text-xl mb-4"><i class="fas fa-clock"></i> Pending Students</h2>
+                <div id="pendingTable" class="text-sm overflow-x-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL (same as before) -->
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-3xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white p-4 border-b flex justify-between items-center rounded-t-3xl">
+                <h3 class="text-xl font-bold"><i class="fas fa-pencil-alt text-blue-600"></i> Edit Student</h3>
+                <button id="closeModalBtn" class="text-gray-500 text-2xl">&times;</button>
+            </div>
+            <div class="p-5" id="editFormContainer"></div>
+            <div class="p-4 border-t bg-gray-50 flex justify-end gap-3 rounded-b-3xl">
+                <button id="saveEditBtn" class="bg-blue-600 text-white px-5 py-2 rounded-xl">Save Changes</button>
+                <button id="cancelEditBtn" class="bg-gray-300 px-4 py-2 rounded-xl">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEditId = null;
+        let allPending = [];
+
+        function seedDemoPendingData() {
+            let pending = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+            if (pending.length === 0) {
+                let demoPending = [
+                    { id: "p1", irn: "2024-001", lastName: "Santos", firstName: "Juan", middleName: "D", extName: "", birthdate: "2015-05-10", sex: "Male", religion: "Catholic", gradeLevel: "Grade 1", address: { houseno: "12", street: "Rizal St", city: "Manila", province: "Metro Manila" }, guardian: { guardian: { firstName: "Maria", lastName: "Santos" } }, status: "pending", submittedAt: new Date().toISOString() },
+                    { id: "p2", irn: "2024-002", lastName: "Reyes", firstName: "Maria", middleName: "C", extName: "", birthdate: "2014-08-22", sex: "Female", religion: "Iglesia", gradeLevel: "Grade 3", address: { houseno: "8", street: "Mabini St", city: "Quezon City", province: "Metro Manila" }, guardian: { guardian: { firstName: "Jose", lastName: "Reyes" } }, status: "pending", submittedAt: new Date().toISOString() },
+                    { id: "p3", irn: "2024-003", lastName: "Gonzales", firstName: "Aldrich", middleName: "M", extName: "", birthdate: "2016-01-15", sex: "Male", religion: "Catholic", gradeLevel: "Kinder", address: { houseno: "22", street: "Purok Rose", city: "San Jose", province: "Laguna" }, guardian: { guardian: { firstName: "Ramon", lastName: "Gonzales" } }, status: "pending", submittedAt: new Date().toISOString() },
+                    { id: "p4", irn: "2024-004", lastName: "Dela Cruz", firstName: "Anna", middleName: "S", extName: "", birthdate: "2013-03-20", sex: "Female", religion: "Born Again", gradeLevel: "Grade 6", address: { houseno: "5", street: "Bayani Rd", city: "Pasig", province: "Metro Manila" }, guardian: { guardian: { firstName: "Roberto", lastName: "Dela Cruz" } }, status: "pending", submittedAt: new Date().toISOString() },
+                    { id: "p5", irn: "2024-005", lastName: "Cruz", firstName: "Jose", middleName: "R", extName: "", birthdate: "2015-11-30", sex: "Male", religion: "Catholic", gradeLevel: "Grade 2", address: { houseno: "7", street: "Luna St", city: "Caloocan", province: "Metro Manila" }, guardian: { guardian: { firstName: "Teresa", lastName: "Cruz" } }, status: "pending", submittedAt: new Date().toISOString() }
+                ];
+                localStorage.setItem('enrollSys_pending', JSON.stringify(demoPending));
+            }
+        }
+
+        function loadData() {
+            allPending = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+            renderPendingTable(allPending);
+        }
+
+        function renderPendingTable(students) {
+            let container = document.getElementById('pendingTable');
+            if (students.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 py-8 bg-gray-50 rounded-xl">No pending students</div>';
+                return;
+            }
+            
+            let html = '<table class="w-full border-collapse bg-white rounded-xl overflow-hidden">';
+            html += '<thead class="bg-gray-100">';
+            html += '<tr>';
+            html += '<th class="p-3 text-left">IRN</th><th class="p-3 text-left">Full Name</th><th class="p-3 text-left">Sex</th><th class="p-3 text-left">Grade</th><th class="p-3 text-left">Submitted</th><th class="p-3 text-center">Actions</th>';
+            html += '</tr></thead><tbody>';
+            
+            for (let i = 0; i < students.length; i++) {
+                let s = students[i];
+                let fullName = (s.lastName || '') + ', ' + (s.firstName || '');
+                let submitDate = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString() : 'N/A';
+                
+                html += '<tr class="border-b hover:bg-gray-50">';
+                html += '<td class="p-3 font-mono text-xs">' + escapeHtml(s.irn || 'N/A') + '</td>';
+                html += '<td class="p-3 text-sm">' + escapeHtml(fullName) + '</td>';
+                html += '<td class="p-3 text-sm">' + (s.sex || 'N/A') + '</td>';
+                html += '<td class="p-3"><span class="px-2 py-1 rounded-full text-xs ' + (s.gradeLevel === 'Kinder' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700') + '">' + (s.gradeLevel || 'N/A') + '</span></td>';
+                html += '<td class="p-3 text-xs text-gray-500">' + submitDate + '</td>';
+                html += '<td class="p-3 text-center whitespace-nowrap">';
+                html += '<button onclick="acceptStudent(\'' + s.id + '\')" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-1"><i class="fas fa-check"></i> Accept</button>';
+                html += '<button onclick="openEditModal(\'' + s.id + '\')" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs mr-1"><i class="fas fa-pencil"></i> Edit</button>';
+                html += '<button onclick="deleteStudent(\'' + s.id + '\')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i> Delete</button>';
+                html += '</td>';
+                html += '</tr>';
+            }
+            html += '</tbody></tr>';
+            container.innerHTML = html;
+        }
+
+        document.getElementById('searchInput')?.addEventListener('input', (e) => {
+            let searchTerm = e.target.value.toLowerCase();
+            let filtered = allPending.filter(function(s) {
+                return (s.irn || '').toLowerCase().includes(searchTerm) ||
+                    (s.lastName || '').toLowerCase().includes(searchTerm) ||
+                    (s.firstName || '').toLowerCase().includes(searchTerm) ||
+                    (s.gradeLevel || '').toLowerCase().includes(searchTerm);
+            });
+            renderPendingTable(filtered);
+        });
+
+        window.acceptStudent = function(id) {
+            let pending = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+            let enrolled = JSON.parse(localStorage.getItem('enrollSys_enrolled') || '[]');
+            let index = -1;
+            let foundStudent = null;
+            for (let i = 0; i < pending.length; i++) {
+                if (pending[i].id == id) { index = i; foundStudent = pending[i]; break; }
+            }
+            if (foundStudent) {
+                foundStudent.status = 'enrolled';
+                foundStudent.acceptedAt = new Date().toISOString();
+                enrolled.push(foundStudent);
+                pending.splice(index, 1);
+                localStorage.setItem('enrollSys_pending', JSON.stringify(pending));
+                localStorage.setItem('enrollSys_enrolled', JSON.stringify(enrolled));
+                alert('Student accepted!');
+                loadData();
+            }
+        };
+
+        window.deleteStudent = function(id) {
+            if (confirm('Delete this student?')) {
+                let pending = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+                let newPending = pending.filter(function(s) { return s.id != id; });
+                localStorage.setItem('enrollSys_pending', JSON.stringify(newPending));
+                loadData();
+            }
+        };
+
+        window.openEditModal = function(id) {
+            let student = allPending.find(function(s) { return s.id == id; });
+            if (!student) return;
+            currentEditId = id;
+            document.getElementById('editFormContainer').innerHTML = generateEditForm(student);
+            document.getElementById('editModal').classList.remove('hidden');
+            document.getElementById('editModal').style.display = 'flex';
+        };
+
+        function generateEditForm(s) {
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label>IRN (max 12)</label><input id="edit_irn" maxlength="12" value="${escapeHtml(s.irn || '')}" class="w-full border rounded-xl p-2"></div>
+                    <div><label>Last Name</label><input id="edit_lastname" value="${escapeHtml(s.lastName || '')}" class="w-full border rounded-xl p-2"></div>
+                    <div><label>First Name</label><input id="edit_firstname" value="${escapeHtml(s.firstName || '')}" class="w-full border rounded-xl p-2"></div>
+                    <div><label>Middle Name</label><input id="edit_middlename" value="${escapeHtml(s.middleName || '')}" class="w-full border rounded-xl p-2"></div>
+                    <div><label>Birthdate</label><input type="date" id="edit_birthdate" value="${s.birthdate || ''}" class="w-full border rounded-xl p-2"></div>
+                    <div><label>Sex</label><select id="edit_sex" class="w-full border rounded-xl p-2"><option ${s.sex === 'Male' ? 'selected' : ''}>Male</option><option ${s.sex === 'Female' ? 'selected' : ''}>Female</option></select></div>
+                    <div><label>Grade Level</label><select id="edit_gradeLevel" class="w-full border rounded-xl p-2">
+                        <option value="Kinder" ${s.gradeLevel === 'Kinder' ? 'selected' : ''}>Kindergarten</option>
+                        <option value="Grade 1" ${s.gradeLevel === 'Grade 1' ? 'selected' : ''}>Grade 1</option>
+                        <option value="Grade 2" ${s.gradeLevel === 'Grade 2' ? 'selected' : ''}>Grade 2</option>
+                        <option value="Grade 3" ${s.gradeLevel === 'Grade 3' ? 'selected' : ''}>Grade 3</option>
+                        <option value="Grade 4" ${s.gradeLevel === 'Grade 4' ? 'selected' : ''}>Grade 4</option>
+                        <option value="Grade 5" ${s.gradeLevel === 'Grade 5' ? 'selected' : ''}>Grade 5</option>
+                        <option value="Grade 6" ${s.gradeLevel === 'Grade 6' ? 'selected' : ''}>Grade 6</option>
+                    </select></div>
+                </div>
+                <div class="mt-4"><label>Address</label><div class="grid grid-cols-2 gap-2"><input id="edit_houseno" placeholder="House No." value="${escapeHtml(s.address?.houseno || '')}" class="border rounded-xl p-2"><input id="edit_street" placeholder="Street" value="${escapeHtml(s.address?.street || '')}" class="border rounded-xl p-2"><input id="edit_city" placeholder="City" value="${escapeHtml(s.address?.city || '')}" class="border rounded-xl p-2"><input id="edit_province" placeholder="Province" value="${escapeHtml(s.address?.province || '')}" class="border rounded-xl p-2"></div></div>
+                <div class="mt-4"><label>Guardian</label><div class="grid grid-cols-2 gap-2"><input id="edit_guardian_lname" placeholder="Last Name" value="${escapeHtml(s.guardian?.guardian?.lastName || '')}" class="border rounded-xl p-2"><input id="edit_guardian_fname" placeholder="First Name" value="${escapeHtml(s.guardian?.guardian?.firstName || '')}" class="border rounded-xl p-2"></div></div>
+            `;
+        }
+
+        document.getElementById('saveEditBtn')?.addEventListener('click', function() {
+            let pending = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+            let index = pending.findIndex(function(s) { return s.id == currentEditId; });
+            if (index !== -1) {
+                pending[index] = { ...pending[index], irn: document.getElementById('edit_irn')?.value, lastName: document.getElementById('edit_lastname')?.value, firstName: document.getElementById('edit_firstname')?.value, middleName: document.getElementById('edit_middlename')?.value, birthdate: document.getElementById('edit_birthdate')?.value, sex: document.getElementById('edit_sex')?.value, gradeLevel: document.getElementById('edit_gradeLevel')?.value, address: { houseno: document.getElementById('edit_houseno')?.value, street: document.getElementById('edit_street')?.value, city: document.getElementById('edit_city')?.value, province: document.getElementById('edit_province')?.value }, guardian: { guardian: { lastName: document.getElementById('edit_guardian_lname')?.value, firstName: document.getElementById('edit_guardian_fname')?.value } } };
+                localStorage.setItem('enrollSys_pending', JSON.stringify(pending));
+                alert('Updated!');
+                closeModal();
+                loadData();
+            }
+        });
+
+        function closeModal() { document.getElementById('editModal').classList.add('hidden'); document.getElementById('editModal').style.display = 'none'; currentEditId = null; }
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+        
+        document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('cancelEditBtn')?.addEventListener('click', closeModal);
+        document.getElementById('logoutBtn')?.addEventListener('click', function() { localStorage.removeItem('adminLoggedIn'); window.location.href = 'admin-login.html'; });
+        
+        if (localStorage.getItem('adminLoggedIn') !== 'true') window.location.href = 'admin-login.html';
+        seedDemoPendingData();
+        loadData();
+    </script>
+</body>
+</html>

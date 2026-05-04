@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrolled Students</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-image: url('assets/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .overlay { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(2px); min-height: 100vh; }
+    </style>
+</head>
+<body>
+    <div class="overlay p-6">
+        <div class="max-w-7xl mx-auto bg-white rounded-3xl shadow-2xl p-6">
+            <div class="flex justify-between items-center border-b pb-4 flex-wrap gap-3">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent"><i class="fas fa-users text-green-600"></i> Enrolled Students</h1>
+                <div class="flex gap-3"><a href="admin-dashboard.html" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl"><i class="fas fa-arrow-left"></i> Back</a><button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="mt-4 mb-4"><div class="relative max-w-md"><i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i><input type="text" id="searchInput" placeholder="Search by Name, IRN, or Grade..." class="w-full pl-10 pr-4 py-2 border rounded-xl"></div></div>
+            
+            <div class="mt-4 space-y-6">
+                <div><h2 class="text-xl font-bold text-purple-700 mb-3">Kindergarten</h2><div id="kinderTable" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-red-600 mb-3">Grade 1</h2><div id="grade1Table" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-orange-600 mb-3">Grade 2</h2><div id="grade2Table" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-yellow-600 mb-3">Grade 3</h2><div id="grade3Table" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-green-600 mb-3">Grade 4</h2><div id="grade4Table" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-teal-600 mb-3">Grade 5</h2><div id="grade5Table" class="text-sm overflow-x-auto"></div></div>
+                <div><h2 class="text-xl font-bold text-indigo-600 mb-3">Grade 6</h2><div id="grade6Table" class="text-sm overflow-x-auto"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allEnrolled = [];
+
+        function seedDemoData() {
+            let enrolled = JSON.parse(localStorage.getItem('enrollSys_enrolled') || '[]');
+            if (enrolled.length === 0) {
+                localStorage.setItem('enrollSys_enrolled', JSON.stringify([
+                    { id: "1", irn: "2024-001", lastName: "Santos", firstName: "Juan", gradeLevel: "Grade 1", sex: "Male", birthdate: "2015-05-10", address: { houseno: "12", street: "Rizal", city: "Manila" }, guardian: { guardian: { firstName: "Maria", lastName: "Santos" } }, acceptedAt: new Date().toISOString() },
+                    { id: "2", irn: "2024-002", lastName: "Reyes", firstName: "Maria", gradeLevel: "Grade 3", sex: "Female", birthdate: "2014-08-22", address: { houseno: "8", street: "Mabini", city: "QC" }, guardian: { guardian: { firstName: "Jose", lastName: "Reyes" } }, acceptedAt: new Date().toISOString() },
+                    { id: "3", irn: "2024-003", lastName: "Gonzales", firstName: "Aldrich", gradeLevel: "Kinder", sex: "Male", birthdate: "2016-01-15", address: { houseno: "22", street: "Purok Rose", city: "San Jose" }, guardian: { guardian: { firstName: "Ramon", lastName: "Gonzales" } }, acceptedAt: new Date().toISOString() }
+                ]));
+            }
+        }
+
+        function loadData() { allEnrolled = JSON.parse(localStorage.getItem('enrollSys_enrolled') || '[]'); renderAllTables(); }
+
+        function renderAllTables(searchTerm = '') {
+            let filtered = allEnrolled.filter(s => !searchTerm || (s.irn || '').toLowerCase().includes(searchTerm) || (s.lastName || '').toLowerCase().includes(searchTerm) || (s.firstName || '').toLowerCase().includes(searchTerm) || (s.gradeLevel || '').toLowerCase().includes(searchTerm));
+            renderTable('kinderTable', filtered.filter(s => s.gradeLevel === 'Kinder'));
+            renderTable('grade1Table', filtered.filter(s => s.gradeLevel === 'Grade 1'));
+            renderTable('grade2Table', filtered.filter(s => s.gradeLevel === 'Grade 2'));
+            renderTable('grade3Table', filtered.filter(s => s.gradeLevel === 'Grade 3'));
+            renderTable('grade4Table', filtered.filter(s => s.gradeLevel === 'Grade 4'));
+            renderTable('grade5Table', filtered.filter(s => s.gradeLevel === 'Grade 5'));
+            renderTable('grade6Table', filtered.filter(s => s.gradeLevel === 'Grade 6'));
+        }
+
+        function renderTable(containerId, students) {
+            let container = document.getElementById(containerId);
+            if (!container) return;
+            if (students.length === 0) { container.innerHTML = '<div class="text-center text-gray-400 py-4 bg-gray-50 rounded-xl">No students</div>'; return; }
+            let html = '<table class="w-full border-collapse bg-white rounded-xl"><thead class="bg-gray-100"><tr><th class="p-2">IRN</th><th class="p-2">Name</th><th class="p-2">Sex</th><th class="p-2">Birthdate</th><th class="p-2">Guardian</th></tr></thead><tbody>';
+            for (let s of students) { html += `<tr class="border-b"><td class="p-2 text-xs">${s.irn || 'N/A'}</td><td class="p-2">${s.lastName || ''}, ${s.firstName || ''}</td><td class="p-2">${s.sex || 'N/A'}</td><td class="p-2 text-xs">${s.birthdate || 'N/A'}</td><td class="p-2">${s.guardian?.guardian?.firstName || 'N/A'}</td></tr>`; }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        document.getElementById('searchInput')?.addEventListener('input', (e) => renderAllTables(e.target.value.toLowerCase()));
+        document.getElementById('logoutBtn')?.addEventListener('click', () => { localStorage.removeItem('adminLoggedIn'); window.location.href = 'admin-login.html'; });
+        if (localStorage.getItem('adminLoggedIn') !== 'true') window.location.href = 'admin-login.html';
+        seedDemoData(); loadData();
+    </script>
+</body>
+</html>

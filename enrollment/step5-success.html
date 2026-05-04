@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollment Success</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-image: url('assets/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .overlay {
+            background: rgba(255, 255, 255, 0.70);
+            backdrop-filter: blur(2px);
+            min-height: 100vh;
+        }
+        .success-card {
+            transition: transform 0.3s ease;
+        }
+        .success-card:hover {
+            transform: translateY(-5px);
+        }
+        .checkmark-circle {
+            animation: pulse 1s ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full">
+            <!-- Success Card -->
+            <div class="success-card bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 text-center">
+                <!-- Animated Checkmark -->
+                <div class="checkmark-circle mb-4">
+                    <div class="w-24 h-24 mx-auto bg-gradient-to-r from-green-500 to-teal-500 rounded-full flex items-center justify-center shadow-lg">
+                        <i class="fas fa-check text-white text-5xl"></i>
+                    </div>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Enrollment Submitted! 🎉</h1>
+                <p class="text-gray-500 mb-6">Your application has been successfully recorded.</p>
+                
+                <!-- School Year Info -->
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <i class="fas fa-calendar-alt text-blue-500"></i>
+                        <span class="text-sm font-semibold text-gray-600">School Year</span>
+                    </div>
+                    <div class="text-2xl font-bold text-blue-700" id="schoolYear"></div>
+                    <p class="text-xs text-gray-500 mt-1">Enrollment Period: June - July</p>
+                </div>
+                
+                <!-- Student Summary -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6 text-left">
+                    <h3 class="font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                        <i class="fas fa-user-check text-green-500"></i> Student Summary
+                    </h3>
+                    <div class="space-y-2 text-sm" id="studentSummary"></div>
+                </div>
+                
+                <!-- Message Box (parang message na nag submit na) -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 mb-6 text-left">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-envelope text-blue-500 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm font-semibold text-blue-800">Confirmation Message</p>
+                            <p class="text-sm text-gray-600" id="confirmationMessage"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Badge -->
+                <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full mb-6">
+                    <i class="fas fa-clock"></i>
+                    <span class="text-sm font-medium">Status: PENDING for Admin Approval</span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <a href="index.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                    <a href="step1-personal.html" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2">
+                        <i class="fas fa-plus-circle"></i> Enroll Another Student
+                    </a>
+                </div>
+                
+                <!-- Reference Number -->
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <p class="text-xs text-gray-400">
+                        <i class="fas fa-receipt"></i> Reference No: <span id="refNo" class="font-mono"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get current school year (e.g., 2025-2026)
+        function getCurrentSchoolYear() {
+            const currentYear = new Date().getFullYear();
+            const nextYear = currentYear + 1;
+            // If month is June (5) to December (11), use currentYear-nextYear
+            // If January (0) to May (4), use previousYear-currentYear
+            const currentMonth = new Date().getMonth();
+            if (currentMonth >= 5) { // June to December
+                return `${currentYear}-${nextYear}`;
+            } else { // January to May
+                return `${currentYear - 1}-${currentYear}`;
+            }
+        }
+        
+        // Generate random reference number
+        function generateReferenceNumber() {
+            const timestamp = Date.now().toString().slice(-8);
+            const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            return `ENR-${timestamp}-${random}`;
+        }
+        
+        // Get student data from localStorage
+        function getStudentData() {
+            const personal = JSON.parse(localStorage.getItem('personalInfo')) || {};
+            const address = JSON.parse(localStorage.getItem('addressInfo')) || {};
+            return { personal, address };
+        }
+        
+        // Display school year
+        document.getElementById('schoolYear').innerText = getCurrentSchoolYear();
+        
+        // Display reference number
+        const refNo = generateReferenceNumber();
+        document.getElementById('refNo').innerText = refNo;
+        
+        // Display student summary
+        const { personal, address } = getStudentData();
+        const fullName = `${personal.lastName || ''}, ${personal.firstName || ''} ${personal.middleName || ''}`;
+        
+        document.getElementById('studentSummary').innerHTML = `
+            <div class="flex justify-between py-1 border-b border-gray-100">
+                <span class="font-medium text-gray-600">Student Name:</span>
+                <span class="text-gray-800">${fullName || 'N/A'}</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-gray-100">
+                <span class="font-medium text-gray-600">IRN:</span>
+                <span class="text-gray-800 font-mono text-xs">${personal.irn || 'N/A'}</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-gray-100">
+                <span class="font-medium text-gray-600">Grade Level:</span>
+                <span class="text-gray-800">${personal.gradeLevel || 'N/A'}</span>
+            </div>
+            <div class="flex justify-between py-1">
+                <span class="font-medium text-gray-600">School Year:</span>
+                <span class="text-gray-800">${getCurrentSchoolYear()}</span>
+            </div>
+        `;
+        
+        // Display confirmation message
+        const currentTime = new Date().toLocaleString();
+        document.getElementById('confirmationMessage').innerHTML = `
+            Dear <strong>${personal.firstName || 'Student'}</strong>,<br>
+            Your enrollment application has been received and is now <strong class="text-amber-600">PENDING</strong> for review by the admin.<br>
+            You will receive another notification once your enrollment is approved.<br>
+            <span class="text-xs text-gray-400 block mt-2">Submitted on: ${currentTime}</span>
+        `;
+        
+        // Optional: Clear step data after showing success page (uncomment if needed)
+        // setTimeout(() => {
+        //     localStorage.removeItem('personalInfo');
+        //     localStorage.removeItem('addressInfo');
+        //     localStorage.removeItem('guardianInfo');
+        // }, 500);
+    </script>
+</body>
+</html>

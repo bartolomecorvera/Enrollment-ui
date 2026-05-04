@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 4: Review & Submit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-image: url('assets/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .overlay {
+            background: rgba(255, 255, 255, 0.70);
+            backdrop-filter: blur(2px);
+            min-height: 100vh;
+        }
+        .form-container {
+            transition: transform 0.2s ease;
+        }
+        .form-container:hover {
+            transform: translateY(-5px);
+        }
+        .review-card {
+            transition: all 0.2s ease;
+        }
+        .review-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay py-8 px-4">
+        <div class="max-w-3xl mx-auto">
+            <!-- Progress Bar -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-t-2xl px-6 pt-6 pb-2 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center"><i class="fas fa-check"></i></div><div class="text-xs text-green-600">Personal</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center"><i class="fas fa-check"></i></div><div class="text-xs text-green-600">Address</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center"><i class="fas fa-check"></i></div><div class="text-xs text-green-600">Guardian</div></div>
+                    <div class="flex-1 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">4</div><div class="text-xs font-medium text-blue-600">Review</div></div>
+                </div>
+                <div class="relative mt-2"><div class="absolute top-0 left-0 h-1 bg-gray-200 rounded-full w-full"></div><div class="absolute top-0 left-0 h-1 bg-blue-600 rounded-full w-full"></div></div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-b-2xl p-6 form-container">
+                <h2 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-clipboard-list text-blue-500 mr-2"></i> Review Student Information</h2>
+                
+                <!-- Review Content -->
+                <div id="reviewContainer" class="bg-gray-50 p-5 rounded-xl mb-6 text-sm space-y-3 review-card"></div>
+
+                <!-- Navigation Buttons -->
+                <div class="mt-6 flex justify-between">
+                    <button id="prevBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded-lg font-semibold flex items-center gap-2 transition">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button id="submitBtn" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-6 py-2 rounded-lg font-semibold flex items-center gap-2 shadow-md transition">
+                        <i class="fas fa-check-circle"></i> Submit Enrollment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper function for school year
+        function getCurrentSchoolYear() {
+            const currentYear = new Date().getFullYear();
+            const currentMonth = new Date().getMonth();
+            if (currentMonth >= 5) { // June to December
+                return `${currentYear}-${currentYear + 1}`;
+            } else { // January to May
+                return `${currentYear - 1}-${currentYear}`;
+            }
+        }
+
+        function displayReview() {
+            const personal = JSON.parse(localStorage.getItem('personalInfo')) || {};
+            const address = JSON.parse(localStorage.getItem('addressInfo')) || {};
+            const guardian = JSON.parse(localStorage.getItem('guardianInfo')) || { father: {}, mother: {}, guardian: {} };
+            
+            // Format PWD and IP status
+            const pwdStatus = personal.isPwd ? 'Yes' : 'No';
+            const ipStatus = personal.isIp ? 'Yes' : 'No';
+            const disabilityText = personal.isPwd && personal.disabilityType ? `(${personal.disabilityType})` : '';
+            const ipGroupText = personal.isIp && personal.ipGroup ? `(${personal.ipGroup})` : '';
+            
+            const container = document.getElementById('reviewContainer');
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">📌 IRN:</span> <span class="text-gray-700">${escapeHtml(personal.irn || 'N/A')}</span></div>
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">👤 Name:</span> <span class="text-gray-700">${escapeHtml(personal.lastName || '')}, ${escapeHtml(personal.firstName || '')} ${escapeHtml(personal.middleName || '')} ${escapeHtml(personal.extName || '')}</span></div>
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">🎂 Birthdate:</span> <span class="text-gray-700">${personal.birthdate || 'N/A'}</span></div>
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">⚧ Sex:</span> <span class="text-gray-700">${personal.sex || 'N/A'}</span></div>
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">⛪ Religion:</span> <span class="text-gray-700">${escapeHtml(personal.religion || 'N/A')}</span></div>
+                    <div class="border-b pb-2 md:border-b-0"><span class="font-bold text-blue-600">📚 Grade:</span> <span class="text-gray-700">${personal.gradeLevel || 'N/A'}</span></div>
+                    <div class="border-b pb-2"><span class="font-bold text-blue-600">♿ PWD:</span> <span class="text-gray-700">${pwdStatus} ${disabilityText}</span></div>
+                    <div class="border-b pb-2"><span class="font-bold text-blue-600">🌾 IP:</span> <span class="text-gray-700">${ipStatus} ${ipGroupText}</span></div>
+                </div>
+                <div class="border-t pt-3 mt-2"><span class="font-bold text-blue-600">🏠 Address:</span> <span class="text-gray-700">${escapeHtml(address.houseno || '')} ${escapeHtml(address.street || '')}, ${escapeHtml(address.city || '')}, ${escapeHtml(address.province || '')} ${escapeHtml(address.zipcode || '')}</span></div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                    <div><span class="font-bold text-blue-600">👨 Father:</span> <span class="text-gray-700">${escapeHtml(guardian.father?.firstName || '')} ${escapeHtml(guardian.father?.lastName || '')}</span></div>
+                    <div><span class="font-bold text-blue-600">👩 Mother:</span> <span class="text-gray-700">${escapeHtml(guardian.mother?.firstName || '')} ${escapeHtml(guardian.mother?.lastName || '')}</span></div>
+                    <div><span class="font-bold text-blue-600">🛡️ Guardian:</span> <span class="text-gray-700">${escapeHtml(guardian.guardian?.firstName || '')} ${escapeHtml(guardian.guardian?.lastName || '')} ${guardian.guardian?.isLegalGuardian ? '(Legal Guardian)' : ''}</span></div>
+                </div>
+                <div class="border-t pt-3 mt-2 text-center">
+                    <span class="text-amber-600 bg-amber-50 px-3 py-1 rounded-full text-xs"><i class="fas fa-clock"></i> Complete status will be saved as PENDING</span>
+                </div>
+            `;
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        displayReview();
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            // Save current data before going back
+            const personal = JSON.parse(localStorage.getItem('personalInfo')) || {};
+            const address = JSON.parse(localStorage.getItem('addressInfo')) || {};
+            const guardian = JSON.parse(localStorage.getItem('guardianInfo')) || {};
+            localStorage.setItem('personalInfo', JSON.stringify(personal));
+            localStorage.setItem('addressInfo', JSON.stringify(address));
+            localStorage.setItem('guardianInfo', JSON.stringify(guardian));
+            window.location.href = 'step3-guardian.html';
+        });
+
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const personal = JSON.parse(localStorage.getItem('personalInfo')) || {};
+            const address = JSON.parse(localStorage.getItem('addressInfo')) || {};
+            const guardian = JSON.parse(localStorage.getItem('guardianInfo')) || {};
+            
+            // Validate required fields
+            if (!personal.irn || !personal.lastName || !personal.firstName) {
+                alert('Please complete all required fields in Personal Information!');
+                window.location.href = 'step1-personal.html';
+                return;
+            }
+            
+            const completeStudent = {
+                ...personal,
+                address: address,
+                guardian: guardian,
+                id: Date.now().toString(),
+                status: 'pending',
+                submittedAt: new Date().toISOString(),
+                schoolYear: getCurrentSchoolYear()
+            };
+            
+            let pendingList = JSON.parse(localStorage.getItem('enrollSys_pending') || '[]');
+            pendingList.push(completeStudent);
+            localStorage.setItem('enrollSys_pending', JSON.stringify(pendingList));
+            
+            // Save submitted data for success page
+            localStorage.setItem('lastSubmittedStudent', JSON.stringify({
+                name: `${personal.firstName} ${personal.lastName}`,
+                irn: personal.irn,
+                gradeLevel: personal.gradeLevel,
+                schoolYear: getCurrentSchoolYear(),
+                submittedAt: new Date().toISOString()
+            }));
+            
+            // Redirect to success page (Step 5)
+            window.location.href = 'step5-success.html';
+        });
+    </script>
+</body>
+</html>
